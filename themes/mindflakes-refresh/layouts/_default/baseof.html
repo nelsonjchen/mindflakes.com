@@ -13,7 +13,16 @@
     {{ end }}
     {{ hugo.Generator }}
     {{ template "_internal/opengraph.html" . }}
-    {{ template "_internal/twitter_cards.html" . }}
+    {{ if and .IsPage .Params.image (not .Params.images) }}
+      {{ $image := .Params.image | absURL }}
+      <meta property="og:image" content="{{ $image }}" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content="{{ $image }}" />
+      <meta name="twitter:title" content="{{ .Title }}" />
+      <meta name="twitter:description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | htmlUnescape | chomp | truncate 200 }}{{ end }}" />
+    {{ else }}
+      {{ template "_internal/twitter_cards.html" . }}
+    {{ end }}
   </head>
   <body>
     {{ partial "header.html" . }}
