@@ -3,12 +3,6 @@
 
   <h2 class="entry-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
 
-  {{ with .Params.image }}
-    <a class="post-thumb-link" href="{{ $.RelPermalink }}" aria-label="Thumbnail for {{ $.Title }}">
-      <img class="post-thumb" src="{{ . }}" alt="" loading="lazy" />
-    </a>
-  {{ end }}
-
   {{/* Home/list stream behavior (Simon Willison-esque):
      - Default: show full content unless the post is very long (auto excerpt).
      - Explicit excerpt: add <!--more--> in the Markdown to force a snippet.
@@ -29,6 +23,22 @@
     {{ $showSnippet = true }}
   {{ else if gt .WordCount $autoExcerptMinWords }}
     {{ $showSnippet = true }}
+  {{ end }}
+
+  {{ $displayContent := .Content }}
+  {{ if $showSnippet }}{{ $displayContent = .Summary }}{{ end }}
+  {{ with .Params.image }}
+    {{ $hasBodyImage := false }}
+    {{ range findRE "<img\\b[^>]*>" (string $displayContent) }}
+      {{ if or (in . (printf "src=\"%s\"" $.Params.image)) (in . (printf "src='%s'" $.Params.image)) }}
+        {{ $hasBodyImage = true }}
+      {{ end }}
+    {{ end }}
+    {{ if not $hasBodyImage }}
+      <a class="post-thumb-link" href="{{ $.RelPermalink }}" aria-label="Thumbnail for {{ $.Title }}">
+        <img class="post-thumb" src="{{ . }}" alt="" loading="lazy" />
+      </a>
+    {{ end }}
   {{ end }}
 
   {{ if not $showSnippet }}
